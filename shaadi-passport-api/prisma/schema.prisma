@@ -1,0 +1,70 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// --- ENUMS ---
+enum Role {
+  GUEST
+  HOST
+  ADMIN
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+}
+
+// --- MODELS ---
+
+model User {
+  id            String    @id @default(uuid())
+  email         String    @unique
+  role          Role      @default(GUEST)
+  authId        String    @unique 
+  firstName     String?
+  lastName      String?
+  phone         String?   
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  listings      Listing[] 
+  bookings      Booking[] 
+}
+
+model Listing {
+  id                 String   @id @default(uuid())
+  hostId             String
+  host               User     @relation(fields: [hostId], references: [id], onDelete: Cascade)
+  coupleNames        String
+  city               String
+  guestLimit         Int
+  events             String[] 
+  noPhotos           Boolean  @default(false)
+  noAlcohol          Boolean  @default(false)
+  womenOnlyRituals   Boolean  @default(false)
+  contributionAmount Float
+  isVerified         Boolean  @default(false) 
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  bookings           Booking[]
+}
+
+model Booking {
+  id               String        @id @default(uuid())
+  guestId          String
+  guest            User          @relation(fields: [guestId], references: [id])
+  listingId        String
+  listing          Listing       @relation(fields: [listingId], references: [id])
+  amountPaid       Float
+  stripePaymentId  String?       @unique 
+  status           BookingStatus @default(PENDING)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+}
